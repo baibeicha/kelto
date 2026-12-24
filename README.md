@@ -6,17 +6,49 @@ Kelto is a digital banking simulator for studying how payments, economic scenari
 
 ## Microservices
 
-Each directory under `services/` is an independent deployment boundary with its own build, configuration and data ownership. Services communicate through versioned APIs or events. Only the owning service can write its data.
+Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. Storage, caching and messaging choices are open.
 
-| Service | Planned stack | Responsibility |
+### Banking · Java and Spring Boot
+
+| Component | Planned stack | Responsibility |
 | --- | --- | --- |
-| [SSO](services/sso) | Go, Flecta | Identity provider, login, sessions and logout |
-| [Accounts](services/accounts) | Java, Spring Boot | Account ownership, metadata and lifecycle |
-| [Transfers](services/transfers) | Go | Transfer requests, idempotency, orchestration and status |
-| [Ledger](services/ledger) | Java, Spring Boot, PostgreSQL | Double-entry postings and authoritative balances |
-| [Economy](services/economy) | Go | Reproducible simulations of households and businesses |
-| [Crypto](services/crypto) | Go | Testnet transactions and confirmation tracking |
-| [ML](services/ml) | Python, FastAPI | Predictions, model versions and evaluation |
+| [customer-service](services/customer-service) | Java · Spring Boot | Customer profiles and contact preferences |
+| [account-service](services/account-service) | Java · Spring Boot | Account ownership and lifecycle |
+| [ledger-service](services/ledger-service) | Java · Spring Boot | Double-entry postings and authoritative balances |
+| [transfer-service](services/transfer-service) | Java · Spring Boot | Internal transfers and operation status |
+| [payment-service](services/payment-service) | Java · Spring Boot | Merchant payments, refunds and recurring instructions |
+| [card-service](services/card-service) | Java · Spring Boot | Virtual card lifecycle and spending controls |
+| [credit-service](services/credit-service) | Java · Spring Boot | Loan agreements and repayment schedules |
+| [deposit-service](services/deposit-service) | Java · Spring Boot | Term deposits and interest accrual |
+| [tariff-service](services/tariff-service) | Java · Spring Boot | Versioned fees and product pricing |
+| [organization-service](services/organization-service) | Java · Spring Boot | Business profiles and delegated permissions |
+
+### Platform and simulation · Go and Flecta
+
+| Component | Planned stack | Responsibility |
+| --- | --- | --- |
+| [sso-service](services/sso-service) | Go · Flecta | Single sign-on and identity lifecycle |
+| [api-gateway](services/api-gateway) | Go · Flecta | Request routing and edge policies |
+| [economy-service](services/economy-service) | Go · Flecta | Reproducible simulations of households and businesses |
+| [crypto-service](services/crypto-service) | Go · Flecta | Testnet asset operations |
+| [blockchain-indexer](services/blockchain-indexer) | Go · Flecta | Testnet observations and confirmations |
+| [market-data-service](services/market-data-service) | Go · Flecta | Price feeds and historical quotes |
+| [exchange-service](services/exchange-service) | Go · Flecta | Currency conversion quotes |
+| [notification-service](services/notification-service) | Go · Flecta | Delivery of simulated customer notifications |
+| [realtime-service](services/realtime-service) | Go · Flecta | Live updates for connected clients |
+| [audit-service](services/audit-service) | Go · Flecta | Audit history for business and operator actions |
+| [scheduler-service](services/scheduler-service) | Go · Flecta | Scheduled triggers and retries |
+
+### Machine learning · Python
+
+| Component | Planned stack | Responsibility |
+| --- | --- | --- |
+| [scoring-service](services/scoring-service) | Python · FastAPI | Simulated credit risk estimates |
+| [fraud-service](services/fraud-service) | Python · FastAPI | Transaction risk scoring |
+| [forecasting-service](services/forecasting-service) | Python · FastAPI | Expense and volatility forecasts |
+| [analytics-service](services/analytics-service) | Python · FastAPI | Financial and simulation analytics |
+| [recommendation-service](services/recommendation-service) | Python · FastAPI | Personalized product suggestions |
+| [ml-training](services/ml-training) | Python · batch worker | Offline training and evaluation jobs |
 
 ## Applications and shared resources
 
