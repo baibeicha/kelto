@@ -57,6 +57,7 @@ Each service owns its state and exposes versioned contracts. Each directory is i
 - [Operations](apps/ops) — separate React and TypeScript interface for operators.
 - [Contracts](contracts) — Protobuf event example and layout for OpenAPI and gRPC definitions.
 - [Infrastructure](infra) — local Consul setup and verification.
+- [Build and operations](docs/architecture.md#build-and-operations) — Gradle Kotlin DSL, go.work, GitHub Actions and OpenTelemetry.
 
 ## First milestones
 

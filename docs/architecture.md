@@ -32,6 +32,22 @@ Only expose REST endpoints needed by clients. Keep RPC ports private. Flecta, Sp
 
 KRaft manages Kafka cluster metadata. Events use dedicated Protobuf messages. See the [transfer event contract](../contracts#kafka-wire-format). Kafka deployment is planned. The current sandbox only runs Consul and its probe.
 
+## Build and operations
+
+These are design decisions for the first application implementations.
+
+- Java services use Gradle Kotlin DSL and Flyway. Each service owns its versioned SQL migrations and history inside its database.
+- Go services use individual modules and a root go.work for local development. Use Flecta db/migrate for forward-only migrations named 0001_init.sql, 0002_add_index.sql and so on. Append a corrective migration instead of editing applied files.
+- GitHub Actions runs tests and builds for affected services. Include dependents when shared contracts change. Exercise migrations on an empty database and an upgrade fixture. Check independent Go builds with GOWORK=off. Deployment targets are open.
+- Instrument logs, metrics and distributed traces with OpenTelemetry. Export via OTLP to a configurable collector endpoint. Carry trace context through HTTP, gRPC and Kafka headers. Propagate context across the outbox boundary without storing authorization headers or arbitrary baggage. Use trace and span IDs in logs. Keep per-request IDs out of metric labels.
+- Limit telemetry to approved attributes. Exclude credentials, sensitive bodies and raw query strings. Test redaction with a synthetic credential and a mock provider that reflects it. Telemetry outages must not prevent a ledger commit. Financial audit records belong in durable application storage.
+
+### Open infrastructure choices
+
+- Secret delivery is pending. Local file mounts and Vault are candidates. Keep secrets out of Consul KV and source control. Scope credentials to their owning service. Only [egress](../services/egress-service) needs credentials for its upstream providers. SSO retains its own signing authority.
+- Object storage is deferred until the first artifact use case. Evaluate S3-compatible storage for model artifacts and datasets. Keep metadata and checksums with the owning service.
+- Telemetry storage is open. An optional development profile can run Grafana's docker-otel-lgtm stack. OpenTelemetry instrumentation should work without requiring that profile.
+
 ## Storage
 
 These are design decisions for local development. The current Compose sandbox still only runs Consul and its probe.
