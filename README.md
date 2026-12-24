@@ -6,22 +6,22 @@ Kelto is a digital banking simulator for studying how payments, economic scenari
 
 ## Microservices
 
-Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. For local multi-service development, [Consul](infra) provides service discovery and non-secret configuration. [Architecture](docs/architecture.md) covers Kubernetes, network boundaries and a proposed transfer flow. Domain storage, caching and messaging choices are open.
+Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. For local multi-service development, [Consul](infra) provides service discovery and non-secret configuration. [Architecture](docs/architecture.md) covers Kubernetes, network boundaries and a proposed transfer flow. The gateway proxies REST requests to client-facing endpoints. Synchronous service calls use gRPC with Protobuf. Events use Apache Kafka in KRaft mode. Event encoding, storage and caching remain open.
 
-### Banking · Java and Spring Boot
+### Banking · Java and Spring Boot 4.x
 
 | Component | Planned stack | Responsibility |
 | --- | --- | --- |
-| [customer-service](services/customer-service) | Java · Spring Boot | Customer profiles and contact preferences |
-| [account-service](services/account-service) | Java · Spring Boot | Account ownership and lifecycle |
-| [ledger-service](services/ledger-service) | Java · Spring Boot | Double-entry postings and authoritative balances |
-| [transfer-service](services/transfer-service) | Java · Spring Boot | Internal transfers and operation status |
-| [payment-service](services/payment-service) | Java · Spring Boot | Merchant payments, refunds and recurring instructions |
-| [card-service](services/card-service) | Java · Spring Boot | Virtual card lifecycle and spending controls |
-| [credit-service](services/credit-service) | Java · Spring Boot | Loan agreements and repayment schedules |
-| [deposit-service](services/deposit-service) | Java · Spring Boot | Term deposits and interest accrual |
-| [tariff-service](services/tariff-service) | Java · Spring Boot | Versioned fees and product pricing |
-| [organization-service](services/organization-service) | Java · Spring Boot | Business profiles and delegated permissions |
+| [customer-service](services/customer-service) | Java · Spring Boot 4.x | Customer profiles and contact preferences |
+| [account-service](services/account-service) | Java · Spring Boot 4.x | Account ownership and lifecycle |
+| [ledger-service](services/ledger-service) | Java · Spring Boot 4.x | Double-entry postings and authoritative balances |
+| [transfer-service](services/transfer-service) | Java · Spring Boot 4.x | Internal transfers and operation status |
+| [payment-service](services/payment-service) | Java · Spring Boot 4.x | Merchant payments, refunds and recurring instructions |
+| [card-service](services/card-service) | Java · Spring Boot 4.x | Virtual card lifecycle and spending controls |
+| [credit-service](services/credit-service) | Java · Spring Boot 4.x | Loan agreements and repayment schedules |
+| [deposit-service](services/deposit-service) | Java · Spring Boot 4.x | Term deposits and interest accrual |
+| [tariff-service](services/tariff-service) | Java · Spring Boot 4.x | Versioned fees and product pricing |
+| [organization-service](services/organization-service) | Java · Spring Boot 4.x | Business profiles and delegated permissions |
 
 ### Platform and simulation · Go and Flecta
 
@@ -55,7 +55,7 @@ Each service owns its state and exposes versioned contracts. Each directory is i
 
 - [Web](apps/web) — React and TypeScript customer portal.
 - [Operations](apps/ops) — separate React and TypeScript interface for operators.
-- [Contracts](contracts) — Planned OpenAPI documents and event schemas.
+- [Contracts](contracts) — Planned OpenAPI documents, gRPC definitions and event schemas.
 - [Infrastructure](infra) — local Consul setup and verification.
 
 ## First milestones

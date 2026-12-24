@@ -20,28 +20,42 @@ The [sandbox](../infra) implements only the local Consul agent and probe. Multip
 - External provider requests use [egress-service](../services/egress-service). Market data, blockchain and notification clients request named operations. Internal applications must have no direct internet route. Attach only egress to a dedicated outbound network and enforce policy outside application code.
 - In Kubernetes require an enforcing network plugin, default-deny policies and explicit allowances for DNS, required peers and outbound providers. In multi-host deployments protect discovery and configuration with private networking, ACLs and TLS.
 
+## Communication decisions
+
+| Boundary | Transport | Responsibility |
+| --- | --- | --- |
+| Web or Ops → Gateway → public service handler | REST with JSON | Gateway forwards allowed routes. The destination owns the HTTP contract. |
+| Service → service, including online ML inference | gRPC with Protobuf | Call private RPCs directly with deadlines and cancellation. |
+| Producer → independent subscribers | Apache Kafka in KRaft mode | Publish committed domain events. Consumers tolerate redelivery. |
+
+Only expose REST endpoints needed by clients. Keep RPC ports private. Flecta, Spring Boot 4.x and FastAPI handle HTTP where needed. Use a gRPC server for internal RPCs. Keep both adapters thin and share application logic within the service. Separate [contract families](../contracts) allow independent evolution.
+
+KRaft manages Kafka cluster metadata. Event encoding is a separate decision. Kafka deployment is planned. The current sandbox only runs Consul and its probe.
+
 ## Proposed transfer flow
 
-This is a discussion draft. Start with HTTP and JSON for commands and queries. Use asynchronous facts for independent consumers. Broker, cache and persistence technologies remain undecided.
+The following example illustrates one workflow. The names and orchestration are provisional.
 
 ```mermaid
 sequenceDiagram
     participant G as API Gateway
     participant T as Transfer
     participant L as Ledger
+    participant K as Kafka
     participant C as Consumers
-    G->>T: Create transfer with idempotency key
+    G->>T: REST POST /v1/transfers with Idempotency-Key
     T->>T: Persist intent and validate prerequisites
-    T->>L: Post balanced batch with operation ID
+    T->>L: gRPC PostBatch with operation ID
     alt Confirmed
         L-->>T: Posting ID and status
     else Timeout
-        T->>L: Query by same operation ID
+        T->>L: gRPC GetPosting by operation ID
         L-->>T: Known status or unresolved
     end
     T-->>G: Confirmed, rejected or pending
     opt Confirmed state transition
-        T-->>C: transfer.completed.v1 via outbox
+        T-->>K: Publish transfer.completed.v1 from outbox
+        K-->>C: Deliver event keyed by transfer ID
     end
 ```
 
