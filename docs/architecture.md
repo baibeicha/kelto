@@ -32,6 +32,38 @@ Only expose REST endpoints needed by clients. Keep RPC ports private. Flecta, Sp
 
 KRaft manages Kafka cluster metadata. Events use dedicated Protobuf messages. See the [transfer event contract](../contracts#kafka-wire-format). Kafka deployment is planned. The current sandbox only runs Consul and its probe.
 
+## Storage
+
+These are design decisions for local development. The current Compose sandbox still only runs Consul and its probe.
+
+### PostgreSQL
+
+Run one PostgreSQL container. Create a separate database and runtime role for each service that owns relational state, starting with kelto_sso, then kelto_account, kelto_ledger and kelto_transfer as those services come online. Give each service its own migrations. Revoke CONNECT from PUBLIC on each application database and grant access explicitly to its runtime and migration roles. Verify that Transfer cannot connect to Ledger's database. Use gRPC or published events for cross-service data.
+
+Budget connections across all running replicas. Start with small pools and low idle counts. Include migrations and administrative headroom when comparing total pool limits with max_connections. A single instance shares resource limits and a failure domain.
+
+### Java persistence
+
+Use JPA for entity lifecycles such as customer profiles and agreements. Prefer Spring JDBC for posting batches, conditional balance changes and outbox worker queries. Choose per operation. When mixing JPA and JdbcTemplate within a local transaction, use the same DataSource and a compatible JpaTransactionManager and JPA dialect. Flush pending JPA writes before dependent SQL. Refresh affected managed entities after direct updates. Test rollback of both writes together.
+
+### Redis
+
+Run one standalone Redis container. Proposed logical database assignments:
+
+| Index | Owner | Example key pattern |
+| --- | --- | --- |
+| 0 | sso-service | `sso:session:*` |
+| 1 | api-gateway | `gateway:rate:*` |
+| 2 | market-data-service | `market:quote:*` |
+
+Configure the index per connection pool, including reconnects. Keep service prefixes and restrict ACLs by key pattern and required commands. Do not grant application clients flush commands. Logical databases share memory, eviction policy and persistence. Redis Cluster supports only DB 0, so retain distinct prefixes even with separate indexes.
+
+Set TTLs and bound cache growth. If sharing sessions with disposable caches, start with noeviction and monitor rejected writes. Treat a failed session write as a failed login. Keep balances, posting uniqueness, Saga state and outbox records in PostgreSQL. Verify that clearing the quote cache cannot affect a committed transfer.
+
+### Deferred analytics
+
+Add ClickHouse when analytics or model training needs historical queries. Keep it out of the default development stack. Plan a replayable Kafka consumer with event ID deduplication and a backfill source for history older than Kafka retention.
+
 ## Proposed transfer flow
 
 Kelto will implement [service-owned Saga orchestration](sagas.md) in Spring Boot 4.x. Transfer owns recovery for transfers. Credit owns loan issuance. Independent subscribers react to Kafka events. The following RPC names are provisional.
