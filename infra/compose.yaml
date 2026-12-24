@@ -1,0 +1,28 @@
+name: kelto
+services:
+  consul:
+    image: hashicorp/consul:1.21.3
+    command: ["agent", "-dev", "-node=kelto-dev", "-client=0.0.0.0", "-ui"]
+    ports:
+      - "127.0.0.1:8500:8500"
+    healthcheck:
+      test: ["CMD", "consul", "members"]
+      interval: 3s
+      timeout: 2s
+      retries: 15
+    networks: [control]
+
+  smoke:
+    profiles: ["test"]
+    image: python:3.12-alpine
+    depends_on:
+      consul:
+        condition: service_healthy
+    volumes:
+      - ./smoke.py:/check.py:ro
+    command: ["python", "-B", "/check.py"]
+    networks: [control]
+
+networks:
+  control:
+    internal: true

@@ -2,11 +2,11 @@
 
 Kelto is a digital banking simulator for studying how payments, economic scenarios and predictive models interact. It uses synthetic customers, simulated balances and testnet assets only.
 
-**Status** · Architecture and repository scaffold. No services are runnable yet.
+**Status** · Architecture and repository scaffold. The 28 application components are design briefs. The [local infrastructure](infra) includes a Consul sandbox and a discovery smoke test.
 
 ## Microservices
 
-Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. Storage, caching and messaging choices are open.
+Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. For local multi-service development, [Consul](infra) provides service discovery and non-secret configuration. [Architecture](docs/architecture.md) covers Kubernetes, network boundaries and a proposed transfer flow. Domain storage, caching and messaging choices are open.
 
 ### Banking · Java and Spring Boot
 
@@ -29,6 +29,7 @@ Each service owns its state and exposes versioned contracts. Each directory is i
 | --- | --- | --- |
 | [sso-service](services/sso-service) | Go · Flecta | Single sign-on and identity lifecycle |
 | [api-gateway](services/api-gateway) | Go · Flecta | Request routing and edge policies |
+| [egress-service](services/egress-service) | Go · Flecta · TrectaCore | Controlled outbound calls to approved external providers |
 | [economy-service](services/economy-service) | Go · Flecta | Reproducible simulations of households and businesses |
 | [crypto-service](services/crypto-service) | Go · Flecta | Testnet asset operations |
 | [blockchain-indexer](services/blockchain-indexer) | Go · Flecta | Testnet observations and confirmations |
@@ -54,8 +55,8 @@ Each service owns its state and exposes versioned contracts. Each directory is i
 
 - [Web](apps/web) — React and TypeScript customer portal.
 - [Operations](apps/ops) — separate React and TypeScript interface for operators.
-- [Contracts](contracts) — OpenAPI documents and event schemas.
-- [Infrastructure](infra) — local orchestration and deployment configuration.
+- [Contracts](contracts) — Planned OpenAPI documents and event schemas.
+- [Infrastructure](infra) — local Consul setup and verification.
 
 ## First milestones
 
