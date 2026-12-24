@@ -8,6 +8,8 @@ Loan agreements and repayment schedules · Java · Spring Boot
 
 Calculate simulated loan terms, track installments and apply repayments using confirmed ledger entries.
 
+Own the [loan issuance Saga](../../docs/sagas.md#loan-issuance) and resume unfinished operations after restart.
+
 ## First acceptance check
 
 An early repayment reduces outstanding principal exactly once and produces an updated schedule.

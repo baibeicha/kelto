@@ -34,7 +34,7 @@ KRaft manages Kafka cluster metadata. Events use dedicated Protobuf messages. Se
 
 ## Proposed transfer flow
 
-The following example illustrates one workflow. The names and orchestration are provisional.
+Kelto will implement [service-owned Saga orchestration](sagas.md) in Spring Boot 4.x. Transfer owns recovery for transfers. Credit owns loan issuance. Independent subscribers react to Kafka events. The following RPC names are provisional.
 
 ```mermaid
 sequenceDiagram
