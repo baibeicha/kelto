@@ -30,7 +30,7 @@ The [sandbox](../infra) implements only the local Consul agent and probe. Multip
 
 Only expose REST endpoints needed by clients. Keep RPC ports private. Flecta, Spring Boot 4.x and FastAPI handle HTTP where needed. Use a gRPC server for internal RPCs. Keep both adapters thin and share application logic within the service. Separate [contract families](../contracts) allow independent evolution.
 
-KRaft manages Kafka cluster metadata. Event encoding is a separate decision. Kafka deployment is planned. The current sandbox only runs Consul and its probe.
+KRaft manages Kafka cluster metadata. Events use dedicated Protobuf messages. See the [transfer event contract](../contracts#kafka-wire-format). Kafka deployment is planned. The current sandbox only runs Consul and its probe.
 
 ## Proposed transfer flow
 

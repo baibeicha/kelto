@@ -1,0 +1,15 @@
+syntax = "proto3";
+
+package kelto.events.transfer.v1;
+
+option java_package = "io.kelto.events.transfer.v1";
+option java_multiple_files = true;
+option go_package = "github.com/baibeicha/kelto/contracts/events/transfer/v1;transferv1";
+
+// Published once the ledger posting is confirmed. Delivery may repeat.
+message TransferCompleted {
+  string event_id = 1;    // Stable across retries.
+  string transfer_id = 2; // Also the Kafka record key.
+  string posting_id = 3;
+  int64 occurred_at_unix_ms = 4; // Completion time, independent of delivery.
+}

@@ -17,4 +17,19 @@ Keep client DTOs, RPC messages and events separate. A private posting request ca
 - Represent fiat values in integer minor units with an explicit currency. Use decimal strings for JSON integers that may exceed JavaScript safe precision.
 - Test old and new readers with additive changes. Reserve removed Protobuf field numbers and names.
 
-Kafka event encoding remains open. See [Spring Boot Kafka support](https://docs.spring.io/spring-boot/4.0/reference/messaging/kafka.html) and [Spring Kafka serialization](https://docs.spring.io/spring-kafka/reference/kafka/serdes.html) for the distinction between record conversion and byte serialization.
+## Kafka wire format
+
+Kelto uses Protobuf for events. The initial convention is one message type per versioned topic, UTF-8 string keys and raw Protobuf values without a registry prefix. The topic identifies the event type and major version. Carry trace context in Kafka headers.
+
+For `transfer.completed.v1`, use [TransferCompleted](events/transfer/v1/transfer_completed.proto). Validate non-empty IDs, a positive timestamp and agreement between the key and transfer_id before processing. Preserve event_id across outbox retries.
+
+In Spring Boot 4.x use StringSerializer and StringDeserializer for keys and ByteArraySerializer and ByteArrayDeserializer for values. Send `event.toByteArray()` with KafkaTemplate<String, byte[]> and decode with `TransferCompleted.parseFrom(bytes)`. Go uses `proto.Unmarshal` and Python uses `TransferCompleted.FromString` on the same value. No custom Spring converter is required for this path.
+
+Fixed test vector (hex) for event_id "e", transfer_id "t", posting_id "p" and occurred_at_unix_ms 1 with Kafka key "t":
+
+```text
+0a01651201741a01702001
+```
+
+Compare decoded fields across languages. Protobuf permits different field orderings.
+ See [Spring Boot Kafka support](https://docs.spring.io/spring-boot/4.0/reference/messaging/kafka.html) and [Spring Kafka serialization](https://docs.spring.io/spring-kafka/reference/kafka/serdes.html) for the distinction between record conversion and byte serialization.
