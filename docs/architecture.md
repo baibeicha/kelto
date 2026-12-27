@@ -2,7 +2,7 @@
 
 ## Deployment choices
 
-The [catalog](../README.md#microservices) lists 27 planned service processes and one offline ML worker. Consul runs as infrastructure. It provides discovery and non-secret settings without a separate Eureka server or Spring Cloud Config deployment.
+The [catalog](../README.md#microservices) lists 28 planned service processes and one offline ML worker. Consul runs as infrastructure. It provides discovery and non-secret settings without a separate Eureka server or Spring Cloud Config deployment.
 
 | Environment | Find a service | Select a replica | Configuration |
 | --- | --- | --- | --- |
@@ -15,7 +15,7 @@ The [sandbox](../infra) implements only the local Consul agent and probe. Multip
 
 ## Network boundaries
 
-- Inbound clients use the API gateway. SSO handles login. Each downstream API checks authorization.
+- Browsers load compiled React assets from the Go BFF and follow redirects to SSO for login. The BFF sends banking requests through the API gateway. Each receiving API evaluates RBAC and ABAC locally. See [identity and access](identity.md).
 - Internal calls use service names and private networking. Consul supplies addresses and configuration, while business requests go directly to the chosen instance.
 - External provider requests use [egress-service](../services/egress-service). Market data, blockchain and notification clients request named operations. Internal applications must have no direct internet route. Attach only egress to a dedicated outbound network and enforce policy outside application code.
 - In Kubernetes require an enforcing network plugin, default-deny policies and explicit allowances for DNS, required peers and outbound providers. In multi-host deployments protect discovery and configuration with private networking, ACLs and TLS.
@@ -24,7 +24,7 @@ The [sandbox](../infra) implements only the local Consul agent and probe. Multip
 
 | Boundary | Transport | Responsibility |
 | --- | --- | --- |
-| Web or Ops → Gateway → public service handler | REST with JSON | Gateway forwards allowed routes. The destination owns the HTTP contract. |
+| Web or Ops → BFF → Gateway → public service handler | REST with JSON | Gateway forwards allowed routes. The destination owns the HTTP contract. |
 | Service → service, including online ML inference | gRPC with Protobuf | Call private RPCs directly with deadlines and cancellation. |
 | Producer → independent subscribers | Apache Kafka in KRaft mode | Publish committed domain events. Consumers tolerate redelivery. |
 
@@ -71,6 +71,7 @@ Run one standalone Redis container. Proposed logical database assignments:
 | 0 | sso-service | `sso:session:*` |
 | 1 | api-gateway | `gateway:rate:*` |
 | 2 | market-data-service | `market:quote:*` |
+| 3 | bff-service | `bff:web:*` and `bff:ops:*` |
 
 Configure the index per connection pool, including reconnects. Keep service prefixes and restrict ACLs by key pattern and required commands. Do not grant application clients flush commands. Logical databases share memory, eviction policy and persistence. Redis Cluster supports only DB 0, so retain distinct prefixes even with separate indexes.
 

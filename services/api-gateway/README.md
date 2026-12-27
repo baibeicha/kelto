@@ -8,7 +8,7 @@ Request routing and edge policies · Go · Flecta
 
 Route requests to service APIs, propagate correlation IDs and apply request limits. Downstream APIs enforce their own authorization rules.
 
-Use a REST reverse proxy with an explicit method and path allowlist. Stream ordinary request and response bodies unchanged, reuse upstream connections and bound request sizes and deadlines. Preserve query parameters, status codes, trace context and idempotency keys. Strip untrusted identity headers. Never expose private gRPC endpoints or automatically replay a transfer POST.
+The [BFF](../bff-service) owns browser cookies, OAuth callbacks and React assets. Accept its API requests with access tokens. Use a REST reverse proxy with an explicit method and path allowlist. Stream ordinary request and response bodies unchanged, reuse upstream connections and bound request sizes and deadlines. Preserve query parameters, status codes, trace context and idempotency keys. Strip untrusted identity headers. Never expose private gRPC endpoints or automatically replay a transfer POST.
 
 ## First acceptance checks
 

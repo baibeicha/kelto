@@ -6,7 +6,7 @@ Customer profiles and contact preferences · Java · Spring Boot
 
 ## Scope
 
-Manage synthetic customer records linked to an SSO subject. Publish changes without exposing credentials.
+Use the shared person_id (UUIDv7) as customers.id. Own the synthetic customer profile, virtual KYC and onboarding status. A profile can exist before SSO enrollment. Follow the [onboarding stages](../../docs/identity.md#onboarding). Publish changes without exposing credentials.
 
 ## First acceptance check
 

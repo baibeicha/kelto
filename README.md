@@ -2,11 +2,11 @@
 
 Kelto is a digital banking simulator for studying how payments, economic scenarios and predictive models interact. It uses synthetic customers, simulated balances and testnet assets only.
 
-**Status** · Architecture and repository scaffold. The 28 application components are design briefs. The [local infrastructure](infra) includes a Consul sandbox and a discovery smoke test.
+**Status** · Architecture and repository scaffold. The 29 application components are design briefs. The [local infrastructure](infra) includes a Consul sandbox and a discovery smoke test.
 
 ## Microservices
 
-Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. For local multi-service development, [Consul](infra) provides service discovery and non-secret configuration. [Architecture](docs/architecture.md) covers Kubernetes, network boundaries and a proposed transfer flow. The gateway proxies REST requests to client-facing endpoints. Synchronous service calls use gRPC with Protobuf. Events use Protobuf over Apache Kafka in KRaft mode. [Storage](docs/architecture.md#storage) uses one PostgreSQL instance with service-owned databases and one standalone Redis instance for local development. ClickHouse is deferred. [Infrastructure decisions](docs/architecture.md#infrastructure-decisions) cover HashiCorp Vault, local file secrets, SeaweedFS and single-container Grafana OTel LGTM for development.
+Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. For local multi-service development, [Consul](infra) provides service discovery and non-secret configuration. [Architecture](docs/architecture.md) covers Kubernetes, network boundaries and a proposed transfer flow. The [BFF](docs/identity.md) serves the React builds and forwards browser API calls to the gateway. The gateway proxies REST requests to client-facing endpoints. Synchronous service calls use gRPC with Protobuf. Events use Protobuf over Apache Kafka in KRaft mode. [Storage](docs/architecture.md#storage) uses one PostgreSQL instance with service-owned databases and one standalone Redis instance for local development. ClickHouse is deferred. [Infrastructure decisions](docs/architecture.md#infrastructure-decisions) cover HashiCorp Vault, local file secrets, SeaweedFS and single-container Grafana OTel LGTM for development.
 
 ### Banking · Java and Spring Boot 4.x
 
@@ -28,6 +28,7 @@ Each service owns its state and exposes versioned contracts. Each directory is i
 | Component | Planned stack | Responsibility |
 | --- | --- | --- |
 | [sso-service](services/sso-service) | Go · Flecta | Single sign-on and identity lifecycle |
+| [bff-service](services/bff-service) | Go · Flecta | Serve compiled React portals and manage browser sessions as an OIDC client |
 | [api-gateway](services/api-gateway) | Go · Flecta | Request routing and edge policies |
 | [egress-service](services/egress-service) | Go · Flecta · TrectaCore | Controlled outbound calls to approved external providers |
 | [economy-service](services/economy-service) | Go · Flecta | Reproducible simulations of households and businesses |
@@ -61,6 +62,6 @@ Each service owns its state and exposes versioned contracts. Each directory is i
 
 ## First milestones
 
-1. Implement Kelto SSO as a standalone Go service using Flecta for HTTP routing, dependency injection and session management. Register the two applications as separate OpenID Connect clients. Test single sign-on, role restrictions and logout. Each API enforces its own authorization rules.
+1. Build the reusable OAuth authorization server and OIDC provider extension in Flecta. Integrate it into Kelto SSO and connect the Go BFF. Register the two applications as separate OpenID Connect clients. Test single sign-on, role restrictions and logout. Each API evaluates RBAC and ABAC locally. Follow the [identity and onboarding plan](docs/identity.md).
 2. Transfer simulated funds between accounts. Transfers submits one posting request to Ledger with a stable operation ID. Ledger commits balanced entries atomically in one database transaction. A retry after a timeout must return the original result without duplicating entries.
 3. Replay a seeded economic scenario through the service APIs and compare model predictions against a baseline using a chronological split.

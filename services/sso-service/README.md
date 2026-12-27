@@ -6,7 +6,9 @@ Single sign-on and identity lifecycle · Go · Flecta
 
 ## Scope
 
-Build Kelto's OpenID Connect provider on Flecta. Register the customer and operations portals as separate clients. Own sign-in, session lifecycle and logout.
+Use the reusable OAuth authorization server and OpenID Connect provider extension developed in Flecta. Kelto owns identity binding, enrollment, sessions, MFA and role assignments. Use the same UUIDv7 for the person, identities.id and first-party user subject. Register the customer and operations portals as separate clients. Own sign-in, session lifecycle and logout.
+
+Support both TOTP and WebAuthn passkeys with user verification, including phone fingerprint unlock where supported. See [identity boundaries and recovery](../../docs/identity.md).
 
 ## First acceptance check
 
