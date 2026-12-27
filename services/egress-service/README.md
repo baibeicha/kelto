@@ -18,7 +18,7 @@ Expose named operations for external providers, starting with market quotes and 
 
 Bind each operation to a trusted destination and an optional credential reference in service-controlled policy. The RPC caller supplies neither a secret path nor a destination URL. Check caller authorization before resolving anything. Only attach the approved provider header to the outbound request. Return typed results and sanitized errors.
 
-Proposed adapters behind a small SecretProvider interface include mounted files for development and Flecta config/vault for Vault KV. Keep the configured mount explicit and reject mismatched references. Reject missing or empty required credentials before any upstream call. Bound any cache lifetime and test rotation. Never expose a general secret retrieval RPC.
+Use one SecretProvider interface with Flecta config/vault for HashiCorp Vault KV and an explicitly selected mounted-file adapter for local development. Keep the configured mount explicit and reject mismatched references. Reject missing or empty required credentials before any upstream call. Bound any cache lifetime and test rotation. Never expose a general secret retrieval RPC.
 
 ## First acceptance check
 

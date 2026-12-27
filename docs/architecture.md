@@ -42,11 +42,11 @@ These are design decisions for the first application implementations.
 - Instrument logs, metrics and distributed traces with OpenTelemetry. Export via OTLP to a configurable collector endpoint. Carry trace context through HTTP, gRPC and Kafka headers. Propagate context across the outbox boundary without storing authorization headers or arbitrary baggage. Use trace and span IDs in logs. Keep per-request IDs out of metric labels.
 - Limit telemetry to approved attributes. Exclude credentials, sensitive bodies and raw query strings. Test redaction with a synthetic credential and a mock provider that reflects it. Telemetry outages must not prevent a ledger commit. Financial audit records belong in durable application storage.
 
-### Open infrastructure choices
+### Infrastructure decisions
 
-- Secret delivery is pending. Local file mounts and Vault are candidates. Keep secrets out of Consul KV and source control. Scope credentials to their owning service. Only [egress](../services/egress-service) needs credentials for its upstream providers. SSO retains its own signing authority.
-- Object storage is deferred until the first artifact use case. Evaluate S3-compatible storage for model artifacts and datasets. Keep metadata and checksums with the owning service.
-- Telemetry storage is open. An optional development profile can run Grafana's docker-otel-lgtm stack. OpenTelemetry instrumentation should work without requiring that profile.
+- Use HashiCorp Vault for secrets. For local development, explicitly select a file provider reading service-specific read-only mounts. Never fall back to local files on a Vault failure. Keep secrets out of Consul KV and source control. Scope credentials to their owning service. Only [egress](../services/egress-service) needs credentials for its upstream providers. SSO retains its own signing authority.
+- Use SeaweedFS through its S3 API for documents, model artifacts and datasets. Start it when the first service needs object storage. Keep metadata and checksums with the owning service.
+- For local observability, run Grafana OTel LGTM in one optional container (grafana/otel-lgtm). OpenTelemetry instrumentation should work without requiring that profile.
 
 ## Storage
 

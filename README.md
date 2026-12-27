@@ -6,7 +6,7 @@ Kelto is a digital banking simulator for studying how payments, economic scenari
 
 ## Microservices
 
-Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. For local multi-service development, [Consul](infra) provides service discovery and non-secret configuration. [Architecture](docs/architecture.md) covers Kubernetes, network boundaries and a proposed transfer flow. The gateway proxies REST requests to client-facing endpoints. Synchronous service calls use gRPC with Protobuf. Events use Protobuf over Apache Kafka in KRaft mode. [Storage](docs/architecture.md#storage) uses one PostgreSQL instance with service-owned databases and one standalone Redis instance for local development. ClickHouse is deferred.
+Each service owns its state and exposes versioned contracts. Each directory is intended to build and deploy independently. For local multi-service development, [Consul](infra) provides service discovery and non-secret configuration. [Architecture](docs/architecture.md) covers Kubernetes, network boundaries and a proposed transfer flow. The gateway proxies REST requests to client-facing endpoints. Synchronous service calls use gRPC with Protobuf. Events use Protobuf over Apache Kafka in KRaft mode. [Storage](docs/architecture.md#storage) uses one PostgreSQL instance with service-owned databases and one standalone Redis instance for local development. ClickHouse is deferred. [Infrastructure decisions](docs/architecture.md#infrastructure-decisions) cover HashiCorp Vault, local file secrets, SeaweedFS and single-container Grafana OTel LGTM for development.
 
 ### Banking · Java and Spring Boot 4.x
 
